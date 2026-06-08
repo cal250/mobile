@@ -1,12 +1,11 @@
 import { useCallback, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-
 import { useAppContext } from '@/context/AppContext';
 import { useToast } from '@/context/ToastContext';
 import { fetchWord } from '@/services/dictionaryApi';
 import { addToHistory } from '@/services/storageService';
 import type { AppError, DictionaryResponse, SearchStatus } from '@/types/dictionary';
-import { validateWord } from '@/utils/validation';
+import { normalizeWordInput, validateWord } from '@/utils/validation';
 
 export function useWordSearch() {
   const [error, setError] = useState<AppError | null>(null);
@@ -18,17 +17,19 @@ export function useWordSearch() {
 
   const search = useCallback(async (word: string): Promise<boolean> => {
     const validationError = validateWord(word);
-    if (validationError) return setInlineError(validationError), false;
-
+    if (validationError) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      return setInlineError(validationError), false;
+    }
+    const normalizedWord = normalizeWordInput(word);
     setError(null);
     setInlineError(null);
     setStatus('loading');
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
     try {
-      const data = await fetchWord(word);
-      setEntries(data); setWordData(data, word);
-      setSearchHistory(await addToHistory(word));
+      const data = await fetchWord(normalizedWord);
+      setEntries(data); setWordData(data, normalizedWord);
+      setSearchHistory(await addToHistory(normalizedWord));
       setStatus('success');
       return true;
     } catch (err) {

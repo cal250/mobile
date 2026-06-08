@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 import { getDictionaryPalette } from '@/constants/dictionaryPalette';
 import { useThemeMode } from '@/context/ThemeModeContext';
+import { WORD_INPUT_MAX_LENGTH } from '@/utils/validation';
 interface SearchBarProps {
   value: string;
   onChangeText: (value: string) => void;
@@ -20,6 +21,7 @@ export default function SearchBar({ isLoading, value, onChangeText, onSubmit }: 
       <TextInput
         autoCapitalize="none"
         autoCorrect={false}
+        maxLength={WORD_INPUT_MAX_LENGTH}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}
         placeholder="search here"
@@ -37,11 +39,11 @@ export default function SearchBar({ isLoading, value, onChangeText, onSubmit }: 
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    borderRadius: Radius.sm,
+    borderRadius: Radius.lg,
     flexDirection: 'row',
-    height: 36,
-    paddingLeft: Spacing.sm,
+    height: 42,
+    paddingLeft: Spacing.md,
   },
-  action: { alignItems: 'center', height: 36, justifyContent: 'center', width: 36 },
+  action: { alignItems: 'center', height: 42, justifyContent: 'center', width: 42 },
   input: { color: Colors.ink.primary, flex: 1, fontFamily: Typography.family.sans, fontSize: 14 },
 });

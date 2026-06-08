@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import RecentWords from '@/components/dictionary/RecentWords';
+import ErrorBanner from '@/components/feedback/ErrorBanner';
 import { getDictionaryPalette } from '@/constants/dictionaryPalette';
 import { Colors, Spacing, Typography } from '@/constants/theme';
 import { useThemeMode } from '@/context/ThemeModeContext';
@@ -19,17 +20,16 @@ export default function HomeEmptyState({ error, history, onSelectHistory }: Home
 
   return (
     <View style={styles.empty}>
-      <Text style={[styles.word, { color: palette.primary }]}>Dictionary</Text>
-      <Text style={styles.pos}>Search a word to begin.</Text>
+      <Text style={[styles.word, { color: palette.primary }]}>Search history</Text>
+      <Text style={styles.pos}>Pick a recent word or search a new one.</Text>
       <RecentWords history={history} onSelect={onSelectHistory} />
-      {error ? <Text style={styles.error}>{error.message}</Text> : null}
+      {error ? <ErrorBanner message={error.message} title={error.kind === 'not_found' ? 'Word not found' : 'Search failed'} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   empty: { gap: Spacing.sm, marginTop: Spacing['3xl'] },
-  error: { color: Colors.error, fontFamily: Typography.family.sans, marginTop: Spacing.sm },
   pos: { color: Colors.ink.tertiary, fontFamily: Typography.family.sans, fontSize: 14 },
-  word: { fontFamily: Typography.family.display, fontSize: 20 },
+  word: { fontFamily: Typography.family.sans, fontSize: 18, fontWeight: '800' },
 });

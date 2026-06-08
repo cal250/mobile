@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
 
 export interface ToastState {
@@ -14,7 +14,6 @@ interface ToastProps {
   toast: ToastState;
   onHide: () => void;
 }
-
 export default function Toast({ toast, onHide }: ToastProps) {
   useEffect(() => {
     if (!toast.visible) return;
@@ -23,9 +22,9 @@ export default function Toast({ toast, onHide }: ToastProps) {
   }, [onHide, toast.duration, toast.visible]);
 
   if (!toast.visible) return null;
-
   return (
     <View style={[styles.toast, styles[toast.type]]}>
+      <Ionicons color={Colors.ink.inverted} name={toast.type === 'error' ? 'alert-circle' : 'checkmark-circle'} size={18} />
       <Text style={styles.message}>{toast.message}</Text>
     </View>
   );
@@ -35,6 +34,9 @@ const styles = StyleSheet.create({
   toast: {
     borderRadius: Radius.md,
     bottom: Spacing.xl,
+    elevation: 8,
+    flexDirection: 'row',
+    gap: Spacing.sm,
     left: Spacing.base,
     padding: Spacing.base,
     position: 'absolute',

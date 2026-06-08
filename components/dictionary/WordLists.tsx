@@ -27,7 +27,7 @@ function List({ color, title, words }: { color: string; title: string; words: st
   return (
     <View style={styles.column}>
       <Text style={[styles.title, { color }]}>{title}</Text>
-      {words.slice(0, 5).map((word) => <Text key={word} style={styles.word}>{word}</Text>)}
+      {words.slice(0, 5).map((word, index) => <Text key={`${title}-${index}-${word}`} style={styles.word}>{word}</Text>)}
       {words.length > 5 ? <Text style={styles.word}>...</Text> : null}
     </View>
   );

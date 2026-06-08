@@ -1,7 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import { getDictionaryPalette } from '@/constants/dictionaryPalette';
 import { Radius, Spacing, Typography } from '@/constants/theme';
+import { useThemeMode } from '@/context/ThemeModeContext';
 
 interface ContentTabsProps {
   hasExample: boolean;
@@ -10,8 +12,11 @@ interface ContentTabsProps {
 }
 
 export default function ContentTabs({ hasExample, selected, onSelect }: ContentTabsProps) {
+  const { themeMode } = useThemeMode();
+  const palette = getDictionaryPalette(themeMode);
+
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, { backgroundColor: palette.tab }]}>
       <TouchableOpacity activeOpacity={0.75} onPress={() => onSelect('definition')} style={[styles.tab, selected === 'definition' && styles.active]}>
         <Text style={[styles.text, selected === 'definition' && styles.activeText]}>Definition</Text>
       </TouchableOpacity>

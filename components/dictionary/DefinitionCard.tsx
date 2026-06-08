@@ -1,16 +1,17 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 
+import CardNextButton from '@/components/dictionary/CardNextButton';
 import { getDictionaryPalette } from '@/constants/dictionaryPalette';
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useThemeMode } from '@/context/ThemeModeContext';
 
 interface DefinitionCardProps {
-  audioAvailable: boolean;
   body: string;
-  isPlaying: boolean;
-  onAudioPress: () => void;
+  count: number;
+  index: number;
+  onNext: () => void;
+  showNext: boolean;
 }
 
 export default function DefinitionCard(props: DefinitionCardProps) {
@@ -19,16 +20,22 @@ export default function DefinitionCard(props: DefinitionCardProps) {
 
   return (
     <View style={[styles.card, { backgroundColor: palette.card }]}>
+      <Text style={[styles.kicker, { color: palette.secondary }]}>DEFINITION {props.index + 1} OF {props.count}</Text>
       <Text style={[styles.body, { color: palette.primary }]}>{props.body}</Text>
-      {props.audioAvailable ? <TouchableOpacity activeOpacity={0.8} onPress={props.onAudioPress} style={styles.play}>
-        <Ionicons color="#FFFFFF" name={props.isPlaying ? 'pause' : 'play'} size={22} />
-      </TouchableOpacity> : null}
+      {props.showNext ? <CardNextButton onPress={props.onNext} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { fontFamily: Typography.family.sans, fontSize: 16, lineHeight: 25 },
-  card: { borderRadius: Radius.lg, minHeight: 206, padding: Spacing.lg, position: 'relative' },
-  play: { alignItems: 'center', backgroundColor: Colors.ink.primary, borderRadius: Radius.full, bottom: Spacing.md, height: 44, justifyContent: 'center', position: 'absolute', right: Spacing.md, width: 44 },
+  body: { fontFamily: Typography.family.sans, fontSize: 16, lineHeight: 26 },
+  card: {
+    borderRadius: Radius.lg,
+    elevation: 3,
+    minHeight: 220,
+    padding: Spacing.lg,
+    paddingBottom: 68,
+    position: 'relative',
+  },
+  kicker: { fontFamily: Typography.family.sans, fontSize: 12, fontWeight: '900', marginBottom: Spacing.sm },
 });
