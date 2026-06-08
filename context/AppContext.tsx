@@ -7,6 +7,7 @@ interface AppContextValue {
   searchHistory: SearchHistoryItem[];
   wordData: DictionaryResponse | null;
   setSearchHistory: (history: SearchHistoryItem[]) => void;
+  clearWordData: () => void;
   setWordData: (data: DictionaryResponse, word: string) => void;
 }
 
@@ -22,6 +23,10 @@ export function AppProvider({ children }: React.PropsWithChildren) {
       currentWord,
       searchHistory,
       wordData,
+      clearWordData: () => {
+        setData(null);
+        setCurrentWord('');
+      },
       setSearchHistory,
       setWordData: (data: DictionaryResponse, word: string) => {
         setData(data);

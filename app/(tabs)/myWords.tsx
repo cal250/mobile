@@ -17,22 +17,55 @@ export default function MyWordsScreen() {
   const { search } = useWordSearch();
 
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
-  const openWord = useCallback(async (word: string) => { if (await search(word)) router.push('/'); }, [search]);
+  const openWord = useCallback(async (word: string) => {
+    if (await search(word)) router.push('/');
+  }, [search]);
 
   return (
     <TabScreen>
-      <AppTopBar />
-      <Text style={[styles.title, { color: palette.primary }]}>My Words</Text>
-      <FlatList data={savedWords} keyExtractor={(item) => item.word}
-        ListEmptyComponent={<Text style={[styles.empty, { color: palette.secondary }]}>Saved words will appear here.</Text>}
-        renderItem={({ item }) => <TouchableOpacity activeOpacity={0.75} onPress={() => openWord(item.word)} style={[styles.row, { backgroundColor: palette.card }]}><Text style={[styles.word, { color: palette.primary }]}>{item.word}</Text></TouchableOpacity>} />
+      <AppTopBar title="Library" />
+      <Text style={[styles.meta, { color: palette.secondary }]}>
+        {savedWords.length ? `${savedWords.length} entries` : 'Your personal word collection'}
+      </Text>
+
+      <FlatList
+        data={savedWords}
+        keyExtractor={(item) => item.word}
+        scrollEnabled={false}
+        ListEmptyComponent={
+          <Text style={[styles.empty, { color: palette.tertiary }]}>
+            Words you bookmark will be kept here for quick reference.
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            activeOpacity={0.6}
+            onPress={() => openWord(item.word)}
+            style={[styles.row, { borderBottomColor: palette.border }]}>
+            <Text style={[styles.word, { color: palette.primary }]}>{item.word}</Text>
+          </TouchableOpacity>
+        )}
+      />
     </TabScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  empty: { fontFamily: Typography.family.sans, marginTop: Spacing.xl },
-  row: { borderRadius: 16, marginTop: Spacing.md, padding: Spacing.base },
-  title: { fontFamily: Typography.family.display, fontSize: 26, marginTop: Spacing.xl },
-  word: { fontFamily: Typography.family.sans, fontSize: 16 },
+  empty: {
+    fontFamily: Typography.family.sans,
+    fontSize: Typography.size.bodySmall,
+    lineHeight: 22,
+    marginTop: Spacing['3xl'],
+  },
+  meta: {
+    fontFamily: Typography.family.sans,
+    fontSize: Typography.size.bodySmall,
+    marginBottom: Spacing.lg,
+    marginTop: Spacing.sm,
+  },
+  row: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingVertical: Spacing.md,
+  },
+  word: { fontFamily: Typography.family.body, fontSize: Typography.size.bodySmall },
 });

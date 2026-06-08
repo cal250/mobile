@@ -1,9 +1,12 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+
+import RelatedWordsGroup from '@/components/dictionary/RelatedWordsGroup';
 import { getDictionaryPalette } from '@/constants/dictionaryPalette';
-import { Colors, Spacing, Typography } from '@/constants/theme';
+import { Spacing, Typography } from '@/constants/theme';
 import { useThemeMode } from '@/context/ThemeModeContext';
 import type { Definition, Meaning } from '@/types/dictionary';
+import { collectAntonyms, collectSynonyms } from '@/utils/dictionaryParsers';
 
 interface WordDetailsBelowProps {
   definitions: Definition[];
@@ -14,37 +17,74 @@ export default function WordDetailsBelow({ definitions, meaning }: WordDetailsBe
   const { themeMode } = useThemeMode();
   const palette = getDictionaryPalette(themeMode);
   const examples = definitions.map((item) => item.example).filter((item): item is string => Boolean(item));
-  const synonyms = [...(meaning?.synonyms ?? []), ...definitions.flatMap((item) => item.synonyms ?? [])].slice(0, 10);
-  const antonyms = [...(meaning?.antonyms ?? []), ...definitions.flatMap((item) => item.antonyms ?? [])].slice(0, 10);
+  const synonyms = collectSynonyms(meaning, definitions);
+  const antonyms = collectAntonyms(meaning, definitions);
+  const moreDefs = definitions.slice(1, 4).map((item) => item.definition);
+
+  const hasContent = moreDefs.length || examples.length || synonyms.length || antonyms.length;
+  if (!hasContent) return null;
 
   return (
-    <View style={styles.wrap}>
-      <Section color={palette.primary} title="More definitions" values={definitions.slice(1, 4).map((item) => item.definition)} />
-      <Section color={Colors.accent.primary} title="Examples" values={examples.slice(0, 3)} />
-      <ChipPanel bg={palette.synonymBg} chipBg={palette.synonymChip} color={palette.primary} title="Synonyms" values={synonyms} />
-      <ChipPanel bg={palette.antonymBg} chipBg={palette.antonymChip} color={palette.primary} title="Antonyms" values={antonyms} />
+    <View style={[styles.wrap, { borderTopColor: palette.border }]}>
+      <TextSection palette={palette} title="Related senses" values={moreDefs} />
+      <TextSection italic palette={palette} title="In context" values={examples.slice(0, 3)} />
+
+      {synonyms.length || antonyms.length ? (
+        <View style={styles.related}>
+          <RelatedWordsGroup kind="synonym" words={synonyms} />
+          <RelatedWordsGroup kind="antonym" words={antonyms} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
-function Section({ color, title, values }: { color: string; title: string; values: string[] }) {
+function TextSection({
+  italic,
+  palette,
+  title,
+  values,
+}: {
+  italic?: boolean;
+  palette: ReturnType<typeof getDictionaryPalette>;
+  title: string;
+  values: string[];
+}) {
   if (!values.length) return null;
-  return <View style={styles.section}><Text style={styles.title}>{title}</Text>{values.map((value, index) => <Text key={`${title}-${index}-${value}`} style={[styles.value, { color }]}>{value}</Text>)}</View>;
-}
 
-function ChipPanel({ bg, chipBg, color, title, values }: { bg: string; chipBg: string; color: string; title: string; values: string[] }) {
-  if (!values.length) return null;
-  return <View style={[styles.panel, { backgroundColor: bg }]}><Text style={[styles.panelTitle, { color }]}>{title} <Text style={styles.count}>{values.length}</Text></Text><View style={styles.chips}>{values.map((value, index) => <Text key={`${title}-${index}-${value}`} style={[styles.chip, { backgroundColor: chipBg, color }]}>{value}</Text>)}</View></View>;
+  return (
+    <View style={styles.section}>
+      <Text style={[styles.title, { color: palette.accent }]}>{title}</Text>
+      {values.map((value, index) => (
+        <Text
+          key={`${title}-${index}`}
+          style={[styles.value, { color: palette.primary }, italic && styles.italic]}>
+          {italic ? `"${value}"` : value}
+        </Text>
+      ))}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  chip: { borderRadius: 10, fontFamily: Typography.family.sans, fontSize: 12, fontWeight: '700', overflow: 'hidden', paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  count: { fontFamily: Typography.family.sans, fontSize: 13 },
-  panel: { borderRadius: 18, gap: Spacing.md, marginTop: Spacing.xl, padding: Spacing.lg },
-  panelTitle: { fontFamily: Typography.family.display, fontSize: 21 },
-  section: { gap: Spacing.xs, marginTop: Spacing.xl },
-  title: { color: Colors.ink.tertiary, fontFamily: Typography.family.sans, fontSize: 12, fontWeight: '800', textTransform: 'uppercase' },
-  value: { fontFamily: Typography.family.sans, fontSize: 14, lineHeight: 22 },
-  wrap: { paddingBottom: Spacing['3xl'] },
+  italic: { fontStyle: 'italic' },
+  related: { gap: Spacing.md, marginTop: Spacing['2xl'] },
+  section: { gap: Spacing.sm, marginTop: Spacing['2xl'] },
+  title: {
+    fontFamily: Typography.family.sans,
+    fontSize: Typography.size.sectionHead,
+    fontWeight: '600',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  value: {
+    fontFamily: Typography.family.body,
+    fontSize: Typography.size.bodySmall,
+    lineHeight: 22,
+  },
+  wrap: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: Spacing['3xl'],
+    paddingBottom: Spacing['3xl'],
+  },
 });

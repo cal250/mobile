@@ -18,16 +18,28 @@ export default function ListRow({ icon, label, onPress, value }: ListRowProps) {
   const palette = getDictionaryPalette(themeMode);
 
   return (
-    <TouchableOpacity activeOpacity={0.75} onPress={onPress} style={[styles.row, { backgroundColor: palette.card }]}>
-      <Ionicons color={palette.primary} name={icon} size={20} />
+    <TouchableOpacity
+      activeOpacity={0.6}
+      disabled={!onPress}
+      onPress={onPress}
+      style={[styles.row, { borderBottomColor: palette.border }]}>
+      <Ionicons color={palette.secondary} name={icon} size={18} />
       <Text style={[styles.label, { color: palette.primary }]}>{label}</Text>
-      {value ? <Text style={[styles.value, { color: palette.secondary }]}>{value}</Text> : null}
+      {value ? <Text style={[styles.value, { color: palette.tertiary }]}>{value}</Text> : null}
+      {onPress ? <Ionicons color={palette.tertiary} name="chevron-forward" size={14} /> : null}
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { flex: 1, fontFamily: Typography.family.sans, fontSize: 15 },
-  row: { alignItems: 'center', borderRadius: 16, flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md, padding: Spacing.base },
-  value: { fontFamily: Typography.family.sans, fontSize: 13 },
+  label: { flex: 1, fontFamily: Typography.family.sans, fontSize: Typography.size.body },
+  row: {
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    gap: Spacing.md,
+    minHeight: 52,
+    paddingVertical: Spacing.md,
+  },
+  value: { fontFamily: Typography.family.sans, fontSize: Typography.size.bodySmall, textTransform: 'capitalize' },
 });

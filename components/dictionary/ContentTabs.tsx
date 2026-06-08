@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { getDictionaryPalette } from '@/constants/dictionaryPalette';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Spacing, Typography } from '@/constants/theme';
 import { useThemeMode } from '@/context/ThemeModeContext';
 
 interface ContentTabsProps {
@@ -16,21 +16,37 @@ export default function ContentTabs({ hasExample, selected, onSelect }: ContentT
   const palette = getDictionaryPalette(themeMode);
 
   return (
-    <View style={[styles.wrap, { backgroundColor: palette.tab }]}>
-      <TouchableOpacity activeOpacity={0.75} onPress={() => onSelect('definition')} style={[styles.tab, selected === 'definition' && styles.active]}>
-        <Text style={[styles.text, selected === 'definition' && styles.activeText]}>Definition</Text>
-      </TouchableOpacity>
-      {hasExample ? <TouchableOpacity activeOpacity={0.75} onPress={() => onSelect('example')} style={[styles.tab, selected === 'example' && styles.active]}>
-        <Text style={[styles.text, selected === 'example' && styles.activeText]}>Example</Text>
-      </TouchableOpacity> : null}
+    <View style={[styles.row, { borderBottomColor: palette.border }]}>
+      <Tab active={selected === 'definition'} label="Definition" onPress={() => onSelect('definition')} palette={palette} />
+      {hasExample ? (
+        <Tab active={selected === 'example'} label="Example" onPress={() => onSelect('example')} palette={palette} />
+      ) : null}
     </View>
   );
 }
 
+function Tab({
+  active,
+  label,
+  onPress,
+  palette,
+}: {
+  active: boolean;
+  label: string;
+  onPress: () => void;
+  palette: ReturnType<typeof getDictionaryPalette>;
+}) {
+  return (
+    <TouchableOpacity activeOpacity={0.6} onPress={onPress} style={[styles.tab, active && { borderBottomColor: palette.accent }]}>
+      <Text style={[styles.text, { color: active ? palette.primary : palette.tertiary, fontWeight: active ? '600' : '400' }]}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
-  active: { backgroundColor: '#050505' },
-  activeText: { color: '#FFFFFF' },
-  tab: { borderRadius: Radius.full, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm },
-  text: { color: '#B9B9B9', fontFamily: Typography.family.sans, fontSize: 13 },
-  wrap: { alignSelf: 'flex-start', backgroundColor: '#FFFFFF', borderRadius: Radius.full, flexDirection: 'row', marginVertical: Spacing.base },
+  row: { borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', gap: Spacing.xl },
+  tab: { borderBottomColor: 'transparent', borderBottomWidth: 2, marginBottom: -StyleSheet.hairlineWidth, paddingVertical: Spacing.sm },
+  text: { fontFamily: Typography.family.sans, fontSize: Typography.size.bodySmall },
 });

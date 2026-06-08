@@ -12,7 +12,7 @@ export function useWordSearch() {
   const [entries, setEntries] = useState<DictionaryResponse>([]);
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [status, setStatus] = useState<SearchStatus>('idle');
-  const { setSearchHistory, setWordData } = useAppContext();
+  const { clearWordData, setSearchHistory, setWordData } = useAppContext();
   const { showToast } = useToast();
 
   const search = useCallback(async (word: string): Promise<boolean> => {
@@ -34,13 +34,15 @@ export function useWordSearch() {
       return true;
     } catch (err) {
       const appError = err as AppError;
+      clearWordData();
+      setEntries([]);
       setError(appError);
       setStatus('error');
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       showToast({ type: 'error', message: appError.message });
       return false;
     }
-  }, [setSearchHistory, setWordData, showToast]);
+  }, [clearWordData, setSearchHistory, setWordData, showToast]);
 
   const reset = useCallback(() => {
     setError(null); setEntries([]); setInlineError(null);

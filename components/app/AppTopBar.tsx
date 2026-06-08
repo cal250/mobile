@@ -1,32 +1,75 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { DrawerActions, useNavigation } from '@react-navigation/native';
 
 import PressableIcon from '@/components/app/PressableIcon';
 import { getDictionaryPalette } from '@/constants/dictionaryPalette';
-import { Typography, Spacing } from '@/constants/theme';
+import { Spacing, Typography } from '@/constants/theme';
 import { useThemeMode } from '@/context/ThemeModeContext';
 
 interface AppTopBarProps {
   leftIcon?: keyof typeof Ionicons.glyphMap;
   onMenuPress?: () => void;
+  showMenu?: boolean;
+  title?: string;
 }
 
-export default function AppTopBar({ leftIcon = 'menu', onMenuPress }: AppTopBarProps) {
+export default function AppTopBar({
+  leftIcon = 'menu',
+  onMenuPress,
+  showMenu = true,
+  title = 'Dictionary',
+}: AppTopBarProps) {
   const { themeMode, toggleTheme } = useThemeMode();
   const palette = getDictionaryPalette(themeMode);
+  const navigation = useNavigation();
+
+  const openDrawer = useCallback(() => {
+    navigation.dispatch(DrawerActions.openDrawer());
+  }, [navigation]);
 
   return (
-    <View style={styles.row}>
-      <PressableIcon color={palette.primary} name={leftIcon} onPress={onMenuPress} style={styles.icon} />
-      <Text style={[styles.title, { color: palette.primary }]}>LexiDefine</Text>
-      <PressableIcon color={palette.primary} name={themeMode === 'dark' ? 'moon' : 'sunny'} onPress={toggleTheme} size={21} style={[styles.icon, { backgroundColor: palette.field }]} />
+    <View style={[styles.wrap, { borderBottomColor: palette.border }]}>
+      <View style={styles.bar}>
+        {showMenu ? (
+          <PressableIcon color={palette.secondary} name={leftIcon} onPress={onMenuPress ?? openDrawer} size={21} />
+        ) : (
+          <View style={styles.spacer} />
+        )}
+        <View style={styles.brand}>
+          <Text style={[styles.title, { color: palette.primary }]}>{title}</Text>
+          <View style={[styles.rule, { backgroundColor: palette.highlight }]} />
+        </View>
+        <PressableIcon
+          color={palette.secondary}
+          name={themeMode === 'dark' ? 'moon-outline' : 'sunny-outline'}
+          onPress={toggleTheme}
+          size={20}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  icon: { alignItems: 'center', borderRadius: 20, height: 40, justifyContent: 'center', width: 40 },
-  row: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.sm },
-  title: { fontFamily: Typography.family.sans, fontSize: 15, fontWeight: '800' },
+  bar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    minHeight: 48,
+    paddingBottom: Spacing.md,
+  },
+  brand: { alignItems: 'center', flex: 1, gap: 6 },
+  rule: { height: 1, width: 24 },
+  spacer: { width: 21 },
+  title: {
+    fontFamily: Typography.family.display,
+    fontSize: 22,
+    letterSpacing: 0.2,
+  },
+  wrap: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    marginBottom: Spacing.lg,
+  },
 });

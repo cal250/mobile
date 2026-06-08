@@ -1,4 +1,5 @@
 import React from 'react';
+import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getDictionaryPalette } from '@/constants/dictionaryPalette';
@@ -10,8 +11,15 @@ export default function TabScreen({ children }: React.PropsWithChildren) {
   const palette = getDictionaryPalette(themeMode);
 
   return (
-    <SafeAreaView style={{ backgroundColor: palette.bg, flex: 1, paddingHorizontal: Spacing.xl, paddingTop: Spacing.base }}>
-      {children}
+    <SafeAreaView style={[styles.screen, { backgroundColor: palette.bg }]}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {children}
+      </ScrollView>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  content: { paddingBottom: Spacing['3xl'] },
+  screen: { flex: 1, paddingHorizontal: Spacing.xl, paddingTop: Spacing.sm },
+});

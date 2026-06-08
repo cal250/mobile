@@ -1,7 +1,10 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radius, Spacing, Typography } from '@/constants/theme';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { getDictionaryPalette } from '@/constants/dictionaryPalette';
+import { Radius, Spacing, Typography } from '@/constants/theme';
+import { useThemeMode } from '@/context/ThemeModeContext';
 
 export interface ToastState {
   message: string;
@@ -14,36 +17,52 @@ interface ToastProps {
   toast: ToastState;
   onHide: () => void;
 }
+
 export default function Toast({ toast, onHide }: ToastProps) {
+  const { themeMode } = useThemeMode();
+  const palette = getDictionaryPalette(themeMode);
+  const insets = useSafeAreaInsets();
+  const opacity = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
     if (!toast.visible) return;
-    const timer = setTimeout(onHide, toast.duration ?? 3000);
+    Animated.timing(opacity, { duration: 180, toValue: 1, useNativeDriver: true }).start();
+    const timer = setTimeout(() => {
+      Animated.timing(opacity, { duration: 180, toValue: 0, useNativeDriver: true }).start(onHide);
+    }, toast.duration ?? 2800);
     return () => clearTimeout(timer);
-  }, [onHide, toast.duration, toast.visible]);
+  }, [onHide, toast.duration, toast.visible, opacity]);
 
   if (!toast.visible) return null;
+
+  const bg = toast.type === 'error' ? palette.errorBg : palette.cardSecondary;
+
   return (
-    <View style={[styles.toast, styles[toast.type]]}>
-      <Ionicons color={Colors.ink.inverted} name={toast.type === 'error' ? 'alert-circle' : 'checkmark-circle'} size={18} />
-      <Text style={styles.message}>{toast.message}</Text>
-    </View>
+    <Animated.View
+      style={[
+        styles.toast,
+        {
+          backgroundColor: bg,
+          borderColor: palette.border,
+          opacity,
+          top: insets.top + Spacing.sm,
+        },
+      ]}>
+      <Text style={[styles.message, { color: palette.primary }]}>{toast.message}</Text>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  message: { fontFamily: Typography.family.sans, fontSize: Typography.size.label, lineHeight: 18 },
   toast: {
     borderRadius: Radius.md,
-    bottom: Spacing.xl,
-    elevation: 8,
-    flexDirection: 'row',
-    gap: Spacing.sm,
+    borderWidth: StyleSheet.hairlineWidth,
     left: Spacing.base,
-    padding: Spacing.base,
+    paddingHorizontal: Spacing.base,
+    paddingVertical: Spacing.md,
     position: 'absolute',
     right: Spacing.base,
+    zIndex: 100,
   },
-  message: { color: Colors.ink.inverted, fontFamily: Typography.family.sans },
-  success: { backgroundColor: Colors.success },
-  error: { backgroundColor: Colors.error },
-  info: { backgroundColor: Colors.info },
 });

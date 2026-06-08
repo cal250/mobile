@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useAppContext } from '@/context/AppContext';
-import { addToHistory, clearHistory, getHistory } from '@/services/storageService';
+import { addToHistory, clearHistory, getHistory, removeFromHistory } from '@/services/storageService';
 
 export function useSearchHistory() {
   const { searchHistory, setSearchHistory } = useAppContext();
@@ -24,10 +24,14 @@ export function useSearchHistory() {
     setSearchHistory(await addToHistory(word));
   }, [setSearchHistory]);
 
+  const removeItem = useCallback(async (word: string) => {
+    setSearchHistory(await removeFromHistory(word));
+  }, [setSearchHistory]);
+
   const clearAll = useCallback(async () => {
     await clearHistory();
     setSearchHistory([]);
   }, [setSearchHistory]);
 
-  return { addWord, clearAll, history: searchHistory, isLoading };
+  return { addWord, clearAll, history: searchHistory, isLoading, removeItem };
 }

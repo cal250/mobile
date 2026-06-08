@@ -20,6 +20,13 @@ export async function addToHistory(word: string): Promise<SearchHistoryItem[]> {
   return updated.slice(0, MAX_HISTORY_ITEMS);
 }
 
+export async function removeFromHistory(word: string): Promise<SearchHistoryItem[]> {
+  const normalized = word.trim().toLowerCase();
+  const updated = (await getHistory()).filter((item) => item.word.toLowerCase() !== normalized);
+  await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+  return updated;
+}
+
 export async function clearHistory(): Promise<void> {
   await AsyncStorage.removeItem(HISTORY_KEY);
 }

@@ -10,39 +10,51 @@ interface AnimatedSplashScreenProps {
 
 export default function AnimatedSplashScreen({ onFinish }: AnimatedSplashScreenProps) {
   const opacity = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0.96)).current;
+  const lineWidth = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then((reduceMotion) => {
       if (reduceMotion) return onFinish();
+
       Animated.sequence([
-        Animated.parallel([
-          Animated.timing(opacity, { duration: 450, toValue: 1, useNativeDriver: true }),
-          Animated.spring(scale, { speed: 8, toValue: 1, useNativeDriver: true }),
-        ]),
-        Animated.delay(1600),
-        Animated.timing(opacity, { duration: 250, toValue: 0, useNativeDriver: true }),
+        Animated.timing(opacity, { duration: 500, toValue: 1, useNativeDriver: true }),
+        Animated.timing(lineWidth, { duration: 600, toValue: 1, useNativeDriver: false }),
+        Animated.delay(700),
+        Animated.timing(opacity, { duration: 280, toValue: 0, useNativeDriver: true }),
       ]).start(onFinish);
     });
-  }, [onFinish, opacity, scale]);
+  }, [lineWidth, onFinish, opacity]);
+
+  const ruleScale = lineWidth.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
 
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.screen}>
       <StatusBar hidden />
-      <Animated.View style={[styles.content, { opacity, transform: [{ scale }] }]}>
-        <View style={styles.badge}><Text style={styles.badgeText}>Aa</Text></View>
-        <Text style={styles.title}>LexiTech</Text>
-        <Text style={styles.subtitle}>Dictionary</Text>
+      <Animated.View style={[styles.content, { opacity }]}>
+        <Text style={styles.title}>Dictionary</Text>
+        <Animated.View style={[styles.rule, { transform: [{ scaleX: ruleScale }] }]} />
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { alignItems: 'center', backgroundColor: Colors.bg.dark, flex: 1, justifyContent: 'center' },
-  content: { alignItems: 'center', gap: Spacing.sm },
-  badge: { borderColor: Colors.accent.primary, borderRadius: 18, borderWidth: 1, padding: Spacing.base },
-  badgeText: { color: Colors.accent.light, fontFamily: Typography.family.display, fontSize: 32 },
-  title: { color: Colors.ink.inverted, fontFamily: Typography.family.display, fontSize: 32 },
-  subtitle: { color: Colors.accent.light, fontFamily: Typography.family.displayItalic, fontSize: 14 },
+  content: { alignItems: 'center', gap: Spacing.lg },
+  rule: {
+    backgroundColor: Colors.highlight,
+    height: 1,
+    width: 48,
+  },
+  screen: {
+    alignItems: 'center',
+    backgroundColor: Colors.bg.dark,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  title: {
+    color: Colors.ink.inverted,
+    fontFamily: Typography.family.display,
+    fontSize: 32,
+    letterSpacing: -0.4,
+  },
 });

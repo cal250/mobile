@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export type ThemeMode = 'light' | 'dark';
 
 interface ThemeModeContextValue {
+  setThemeMode: (mode: ThemeMode) => void;
   themeMode: ThemeMode;
   toggleTheme: () => void;
 }
@@ -20,13 +21,17 @@ export function ThemeModeProvider({ children }: React.PropsWithChildren) {
     });
   }, []);
 
-  const toggleTheme = () => setThemeMode((current) => {
-    const next = current === 'dark' ? 'light' : 'dark';
-    AsyncStorage.setItem(THEME_KEY, next);
-    return next;
-  });
+  const applyTheme = (mode: ThemeMode) => {
+    setThemeMode(mode);
+    AsyncStorage.setItem(THEME_KEY, mode);
+  };
 
-  const value = useMemo(() => ({ themeMode, toggleTheme }), [themeMode]);
+  const toggleTheme = () => applyTheme(themeMode === 'dark' ? 'light' : 'dark');
+
+  const value = useMemo(
+    () => ({ setThemeMode: applyTheme, themeMode, toggleTheme }),
+    [themeMode],
+  );
   return <ThemeModeContext.Provider value={value}>{children}</ThemeModeContext.Provider>;
 }
 

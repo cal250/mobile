@@ -1,22 +1,43 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 export const Colors = {
-  bg: { primary: '#F8F8F8', secondary: '#EFEFEF', elevated: '#FFFFFF', dark: '#1F2427', overlay: 'rgba(0, 0, 0, 0.34)' },
-  ink: { primary: '#333333', secondary: '#646464', tertiary: '#B7B7B7', inverted: '#F4F4F4' },
-  accent: { primary: '#2F80ED', light: '#E7F0FF', dark: '#1C64C8' },
-  audio: { idle: '#2F80ED', playing: '#2F80ED', bg: 'transparent' },
-  border: { light: '#DFDFDF', medium: '#BDBDBD', dark: '#777777', accent: '#2F80ED' },
-  success: '#15803D',
-  successBg: '#DCFCE7',
-  error: '#DC2626',
-  errorBg: '#FEE2E2',
-  info: '#1D4ED8',
-  infoBg: '#DBEAFE',
-  light: { text: '#333333', background: '#F8F8F8', tint: '#2F80ED', icon: '#646464', tabIconDefault: '#646464', tabIconSelected: '#2F80ED' },
-  dark: { text: '#F4F4F4', background: '#1F2427', tint: '#4D9BFF', icon: '#9B9B9B', tabIconDefault: '#9B9B9B', tabIconSelected: '#4D9BFF' },
+  bg: { primary: '#F9F8F6', secondary: '#F1EFEB', elevated: '#FFFFFF', dark: '#0C0B0A', overlay: 'rgba(12, 11, 10, 0.45)' },
+  ink: { primary: '#1C1B19', secondary: '#5E5A55', tertiary: '#9C968E', inverted: '#F9F8F6' },
+  accent: { primary: '#7A6A58', light: '#EDE8E1', dark: '#5C4F42' },
+  link: '#5C6B73',
+  highlight: '#C4B5A0',
+  audio: { idle: '#1C1B19', playing: '#1C1B19', bg: '#EDE8E1' },
+  border: { light: '#E6E2DC', medium: '#D4CEC6', dark: '#5E5A55', accent: '#7A6A58' },
+  success: '#2D6A4F',
+  successBg: '#E8F0EC',
+  error: '#9B2C2C',
+  errorBg: '#F8EDED',
+  info: '#5C6B73',
+  infoBg: '#EEF1F3',
+  light: {
+    text: '#1C1B19',
+    background: '#F9F8F6',
+    tint: '#7A6A58',
+    icon: '#5E5A55',
+    tabIconDefault: '#9C968E',
+    tabIconSelected: '#1C1B19',
+  },
+  dark: {
+    text: '#F0EEEA',
+    background: '#0C0B0A',
+    tint: '#C4B5A0',
+    icon: '#9C968E',
+    tabIconDefault: '#6B6660',
+    tabIconSelected: '#F0EEEA',
+  },
+};
+
+export const DarkColors = {
+  bg: { primary: '#0C0B0A', secondary: '#161514', elevated: '#1E1D1B', dark: '#000000', overlay: 'rgba(0, 0, 0, 0.7)' },
+  ink: { primary: '#F0EEEA', secondary: '#A8A29A', tertiary: '#6B6660', inverted: '#0C0B0A' },
+  accent: { primary: '#C4B5A0', light: '#2A2724', dark: '#D8CCBA' },
+  link: '#9AABB8',
+  highlight: '#8A7B68',
+  audio: { idle: '#F0EEEA', playing: '#F0EEEA', bg: '#2A2724' },
+  border: { light: '#2A2724', medium: '#3D3A36', dark: '#6B6660', accent: '#8A7B68' },
 };
 
 export const Typography = {
@@ -26,11 +47,41 @@ export const Typography = {
     displayItalic: 'PlayfairDisplay_700BoldItalic',
     sans: 'System',
   },
-  size: { wordTitle: 44, phonetic: 16, body: 15, bodySmall: 14, label: 13, button: 15 },
-  lineHeight: { tight: 1.25, normal: 1.55, relaxed: 1.75 },
+  size: {
+    wordTitle: 42,
+    phonetic: 15,
+    sectionHead: 11,
+    body: 18,
+    bodySmall: 15,
+    label: 13,
+    caption: 11,
+    button: 15,
+  },
+  lineHeight: { tight: 1.15, normal: 1.5, relaxed: 1.65 },
 };
 
-export const Spacing = { xs: 4, sm: 8, md: 12, base: 16, lg: 20, xl: 24, '2xl': 32, '3xl': 48 };
-export const Radius = { sm: 6, md: 10, lg: 16, full: 9999 };
+export const Spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  base: 16,
+  lg: 20,
+  xl: 24,
+  '2xl': 32,
+  '3xl': 48,
+  '4xl': 72,
+};
+
+export const Radius = { sm: 4, md: 8, lg: 12, xl: 16, full: 9999 };
+
+export const Shadows = {
+  subtle: {
+    shadowColor: '#1C1B19',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+};
 
 export const Fonts = { sans: 'System', serif: 'Georgia', rounded: 'System', mono: 'Courier New' };

@@ -18,3 +18,34 @@ export function getMeanings(entry: DictionaryEntry): Meaning[] {
 export function getDefinitions(meaning: Meaning): Definition[] {
   return Array.isArray(meaning.definitions) ? meaning.definitions : [];
 }
+
+export function uniqueRelatedWords(words: string[], limit = 16): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const word of words) {
+    const trimmed = word.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(trimmed);
+    if (result.length >= limit) break;
+  }
+
+  return result;
+}
+
+export function collectSynonyms(meaning: Meaning | undefined, definitions: Definition[]): string[] {
+  return uniqueRelatedWords([
+    ...(meaning?.synonyms ?? []),
+    ...definitions.flatMap((item) => item.synonyms ?? []),
+  ]);
+}
+
+export function collectAntonyms(meaning: Meaning | undefined, definitions: Definition[]): string[] {
+  return uniqueRelatedWords([
+    ...(meaning?.antonyms ?? []),
+    ...definitions.flatMap((item) => item.antonyms ?? []),
+  ]);
+}

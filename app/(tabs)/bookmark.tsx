@@ -18,24 +18,50 @@ export default function BookmarkScreen() {
   const { search } = useWordSearch();
 
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
-  const openWord = useCallback(async (word: string) => { if (await search(word)) router.push('/'); }, [search]);
+  const openWord = useCallback(async (word: string) => {
+    if (await search(word)) router.push('/');
+  }, [search]);
 
   return (
     <TabScreen>
-      <AppTopBar />
-      <Text style={[styles.title, { color: palette.primary }]}>Bookmarks</Text>
-      <FlatList data={savedWords} keyExtractor={(item) => item.word}
-        ListEmptyComponent={<Text style={[styles.empty, { color: palette.secondary }]}>Tap the bookmark icon on a word to save it here.</Text>}
-        renderItem={({ item }) => <View style={[styles.row, { backgroundColor: palette.card }]}><TouchableOpacity activeOpacity={0.75} onPress={() => openWord(item.word)} style={styles.wordWrap}><Text style={[styles.word, { color: palette.primary }]}>{item.word}</Text><Text style={[styles.meta, { color: palette.secondary }]}>Saved word</Text></TouchableOpacity><TouchableOpacity activeOpacity={0.75} onPress={() => toggleWord(item.word)}><Ionicons color={palette.primary} name="bookmark" size={22} /></TouchableOpacity></View>} />
+      <AppTopBar title="Saved" />
+      <FlatList
+        data={savedWords}
+        keyExtractor={(item) => item.word}
+        scrollEnabled={false}
+        ListEmptyComponent={
+          <Text style={[styles.empty, { color: palette.secondary }]}>
+            No bookmarks. Tap the bookmark icon while reading a definition.
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <View style={[styles.row, { borderBottomColor: palette.border }]}>
+            <TouchableOpacity activeOpacity={0.6} onPress={() => openWord(item.word)} style={styles.wordTap}>
+              <Text style={[styles.word, { color: palette.primary }]}>{item.word}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity activeOpacity={0.6} hitSlop={10} onPress={() => toggleWord(item.word)}>
+              <Ionicons color={palette.primary} name="bookmark" size={18} />
+            </TouchableOpacity>
+          </View>
+        )}
+      />
     </TabScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  empty: { fontFamily: Typography.family.sans, marginTop: Spacing.xl },
-  meta: { fontFamily: Typography.family.sans, fontSize: 12, marginTop: Spacing.xs },
-  row: { alignItems: 'center', borderRadius: 16, flexDirection: 'row', marginTop: Spacing.md, padding: Spacing.base },
-  title: { fontFamily: Typography.family.display, fontSize: 26, marginTop: Spacing.xl },
-  word: { fontFamily: Typography.family.sans, fontSize: 17, fontWeight: '800' },
-  wordWrap: { flex: 1 },
+  empty: {
+    fontFamily: Typography.family.sans,
+    fontSize: Typography.size.bodySmall,
+    lineHeight: 22,
+    marginTop: Spacing['2xl'],
+  },
+  row: {
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    paddingVertical: Spacing.md,
+  },
+  word: { fontFamily: Typography.family.sans, fontSize: Typography.size.body },
+  wordTap: { flex: 1 },
 });

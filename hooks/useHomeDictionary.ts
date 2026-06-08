@@ -22,7 +22,12 @@ export function useHomeDictionary() {
   const entry = wordData?.[0];
   const detail = useWordDetailModel(entry, meaningIndex, definitionIndex, tab);
 
-  useEffect(() => { setMeaningIndex(0); setDefinitionIndex(0); setTab('definition'); }, [currentWord]);
+  useEffect(() => {
+    setMeaningIndex(0);
+    setDefinitionIndex(0);
+    setTab('definition');
+    if (currentWord) setWord(currentWord);
+  }, [currentWord]);
   const submit = useCallback(async () => { await searchState.search(word); }, [searchState, word]);
   const selectHistory = useCallback(async (item: SearchHistoryItem) => {
     setWord(item.word);
