@@ -10,6 +10,7 @@ import FadeInView from '@/components/feedback/FadeInView';
 import { getDictionaryPalette } from '@/constants/dictionaryPalette';
 import { Spacing, Typography } from '@/constants/theme';
 import { useThemeMode } from '@/context/ThemeModeContext';
+import type { AudioPlaybackState } from '@/hooks/useAudio';
 import type { Definition, DictionaryEntry, Meaning } from '@/types/dictionary';
 import { getPrimaryPhonetic } from '@/utils/dictionaryParsers';
 
@@ -21,7 +22,7 @@ interface HomeWordCardData {
   entry: DictionaryEntry;
   definitionCount: number;
   definitionIndex: number;
-  isPlaying: boolean;
+  audioState: AudioPlaybackState;
   isSaved: boolean;
   meaning?: Meaning;
   meaningIndex: number;
@@ -30,7 +31,9 @@ interface HomeWordCardData {
 }
 interface HomeWordCardActions {
   onAudioPress: () => void;
+  onAudioStop: () => void;
   onNextDefinition: () => void;
+  showAudioStop: boolean;
   onMeaningSelect: (index: number) => void;
   onTabSelect: (tab: 'definition' | 'example') => void;
   onToggleSave: () => void;
@@ -61,9 +64,11 @@ export default function HomeWordCard(props: HomeWordCardProps) {
 
       <PhoneticAudioRow
         audioAvailable={Boolean(props.audioUrl)}
-        isPlaying={props.isPlaying}
+        audioState={props.audioState}
         onAudioPress={props.onAudioPress}
+        onAudioStop={props.onAudioStop}
         phonetic={getPrimaryPhonetic(props.entry)}
+        showStop={props.showAudioStop}
       />
 
       {props.meanings.length > 1 ? (

@@ -28,6 +28,12 @@ export function useHomeDictionary() {
     setTab('definition');
     if (currentWord) setWord(currentWord);
   }, [currentWord]);
+
+  const stopAudio = audio.stop;
+  useEffect(() => {
+    stopAudio();
+  }, [currentWord, detail.audioUrl, stopAudio]);
+
   const submit = useCallback(async () => { await searchState.search(word); }, [searchState, word]);
   const selectHistory = useCallback(async (item: SearchHistoryItem) => {
     setWord(item.word);
@@ -35,8 +41,9 @@ export function useHomeDictionary() {
   }, [searchState]);
   const playAudio = useCallback(() => {
     if (!detail.audioUrl) return;
-    if (audio.isPlaying) audio.pause(); else audio.play(detail.audioUrl);
+    audio.toggle(detail.audioUrl);
   }, [audio, detail.audioUrl]);
+  const stopAudioPlayback = audio.stop;
   const selectMeaning = useCallback((index: number) => {
     setMeaningIndex(index);
     setDefinitionIndex(0);
@@ -48,7 +55,7 @@ export function useHomeDictionary() {
   }, [detail.definitions.length]);
 
   return {
-    audio, definitionIndex, detail, entry, history, historyState, meaningIndex, nextDefinition, playAudio, saved, searchState,
+    audio, definitionIndex, detail, entry, history, historyState, meaningIndex, nextDefinition, playAudio, saved, searchState, stopAudioPlayback,
     selectHistory, selectMeaning, setTab, setWord, submit, tab, word,
   };
 }

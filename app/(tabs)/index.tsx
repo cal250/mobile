@@ -44,12 +44,14 @@ export default function HomeScreen() {
               definitionCount={home.detail.definitions.length}
               definitionIndex={home.definitionIndex}
               entry={home.entry}
-              isPlaying={home.audio.isPlaying}
+              audioState={home.audio.state}
               isSaved={home.saved.isSaved(home.entry.word)}
               meaning={home.detail.meaning}
               meaningIndex={home.meaningIndex}
               meanings={home.detail.meanings}
               onAudioPress={home.playAudio}
+              onAudioStop={home.stopAudioPlayback}
+              showAudioStop={home.audio.canStop}
               onMeaningSelect={home.selectMeaning}
               onNextDefinition={home.nextDefinition}
               onTabSelect={home.setTab}
